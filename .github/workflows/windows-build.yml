@@ -8,6 +8,7 @@ on:
       - '.github/workflows/windows-build.yml'
       - 'README.md'
       - 'UPSTREAM.md'
+      - 'ROG-ALLY-SETUP.md'
 
 permissions:
   contents: read
@@ -125,14 +126,19 @@ jobs:
           set -euo pipefail
           cmake --build build/release --target lichii lichii-cmd --parallel 2
 
-      - name: Save compiler and ThinLTO caches
+      - name: Save compiler cache
         if: always()
         uses: actions/cache/save@v5
         with:
-          path: |
-            .ccache
-            .lto-cache
-          key: allynx2-cache-windows-v1-${{ github.sha }}-${{ github.run_id }}
+          path: .ccache
+          key: allynx2-ccache-windows-v1-${{ github.sha }}-${{ github.run_id }}
+
+      - name: Save ThinLTO cache
+        if: always()
+        uses: actions/cache/save@v5
+        with:
+          path: .lto-cache
+          key: allynx2-lto-windows-v1-${{ github.sha }}-${{ github.run_id }}
 
       - name: Package Windows build
         shell: pwsh
