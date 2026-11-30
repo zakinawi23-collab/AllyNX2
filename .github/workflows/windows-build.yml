@@ -1,0 +1,76 @@
+name: AllyNX2 Windows build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: allynx2-windows-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build upstream core for Windows x64
+    runs-on: windows-2022
+    timeout-minutes: 360
+    steps:
+      - name: Checkout AllyNX2 build configuration
+        uses: actions/checkout@v4
+      - name: Checkout Lichii nx2 source
+        uses: actions/checkout@v4
+        with:
+          repository: zortos293/Lichii
+          ref: nx2
+          path: upstream/lichii
+          fetch-depth: 1
+      - name: Set up MSVC x64
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Ninja and Qt installer
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install aqtinstall
+          choco install ninja --yes --no-progress
+          ninja --version
+      - name: Install Qt 6.8.3 for MSVC 2022
+        shell: pwsh
+        run: |
+          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -m qtcharts -O C:\Qt
+          if (-not (Test-Path 'C:\Qt\6.8.3\msvc2022_64\lib\cmake\Qt6\Qt6Config.cmake')) { throw 'Qt installation was not found.' }
+      - name: Configure
+        shell: pwsh
+        run: |
+          cmake -S upstream/lichii -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLICHII_USE_BUNDLED_QT=OFF -DQt6_DIR=C:/Qt/6.8.3/msvc2022_64/lib/cmake/Qt6 -DLICHII_TESTS=OFF
+      - name: Build GUI
+        shell: pwsh
+        run: |
+          cmake --build build --target lichii --parallel 2
+          if (-not (Test-Path 'build/bin/lichii.exe')) { throw 'Expected build/bin/lichii.exe was not produced.' }
+      - name: Deploy Qt runtime files
+        shell: pwsh
+        run: |
+          & 'C:\Qt\6.8.3\msvc2022_64\bin\windeployqt.exe' --release --compiler-runtime 'build\bin\lichii.exe'
+          if ($LASTEXITCODE -ne 0) { throw 'windeployqt failed.' }
+      - name: Package test build
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Copy-Item 'build\bin\*' 'package\' -Recurse -Force
+          Copy-Item 'upstream\lichii\LICENSE.txt' 'package\LICENSE-Lichii.txt'
+          if (Test-Path 'upstream\lichii\LICENSES') { Copy-Item 'upstream\lichii\LICENSES' 'package\LICENSES' -Recurse }
+          Set-Content 'package\BUILD-NOTES.txt' 'TEST BUILD ONLY: built from zortos293/Lichii branch nx2. This is not yet a modified AllyNX2 emulator core.'
+      - name: Upload Windows test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AllyNX2-Windows-test
+          path: package/
+          if-no-files-found: error
+          retention-days: 7
