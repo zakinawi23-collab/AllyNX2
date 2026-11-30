@@ -40,7 +40,8 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: zortos293/Lichii
-          ref: nx2
+          # Reproducible baseline; update deliberately after reviewing upstream changes.
+          ref: 92445479e4cf95512079f85259e244facb0b1b84
           path: upstream/lichii
           fetch-depth: 1
 
