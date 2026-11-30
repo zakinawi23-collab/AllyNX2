@@ -4,9 +4,21 @@
 
 ## Project status
 
-This repository currently contains the project setup and an online Windows build workflow. The emulation core has **not** yet been copied or modified here. The workflow builds two Windows variants from the upstream [Lichii](https://github.com/zortos293/Lichii) `nx2` branch: a standard clang-cl + ThinLTO build and an experimental PGO + ThinLTO build using the upstream Windows profile. Both artifacts remain upstream Lichii builds, not yet a distinct AllyNX2 emulator release. PGO is a comparison build, not a guaranteed speed-up for every title.
+This repository currently contains the project setup and an online Windows build workflow. The emulation core has **not** yet been copied or modified here. The current Windows build workflow still compiles the pinned upstream [Lichii](https://github.com/zortos293/Lichii) `nx2` source: one standard clang-cl + ThinLTO build and one experimental PGO + ThinLTO build using the upstream Windows profile. Both artifacts remain upstream Lichii builds, not yet a distinct AllyNX2 emulator release. PGO is a comparison build, not a guaranteed speed-up for every title.
 
-## Build on GitHub
+## Import the source into AllyNX2
+
+A manual source-import workflow is now available:
+
+1. Open [GitHub Actions](https://github.com/zakinawi23-collab/AllyNX2/actions).
+2. Select **Import Lichii source into AllyNX2**.
+3. Choose **Run workflow**.
+4. Enter exactly `IMPORT` in the confirmation field and run it.
+5. If the size and license-file checks pass, the workflow commits the pinned source snapshot under `core/lichii`.
+
+This import is a source snapshot, not a history-preserving Git fork. The workflow has been added but has not yet been run. If the source exceeds the safety limits, it stops rather than creating a partial or unsafe import. After a successful import, the build workflow must be switched to compile from `core/lichii` and tested before we call it an AllyNX2 source build.
+
+## Build the current upstream baseline on GitHub
 
 1. Open **Actions**.
 2. Select **AllyNX2 Windows build**.
