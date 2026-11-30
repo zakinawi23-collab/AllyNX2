@@ -21,6 +21,10 @@ jobs:
     name: Build Lichii nx2 for ROG Ally (Windows x64)
     runs-on: windows-2022
     timeout-minutes: 360
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 3000M
+      CCACHE_COMPILERCHECK: content
     steps:
       - name: Checkout AllyNX2 configuration
         uses: actions/checkout@v5
@@ -50,6 +54,31 @@ jobs:
           modules: qtcharts qtimageformats
           cache: true
 
+      - name: Install ccache
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'ccache.zip'
+          Invoke-WebRequest -OutFile $zip https://github.com/ccache/ccache/releases/download/v4.14.2/ccache-4.14.2-windows-x86_64.zip
+          if ((Get-FileHash -Algorithm SHA256 $zip).Hash -ne '6993ce645e53192cec592ee23186200b574ac4c59097ecde8d9cfd681b47ae84') { throw 'ccache checksum mismatch' }
+          Expand-Archive $zip -DestinationPath $env:RUNNER_TEMP
+          Join-Path $env:RUNNER_TEMP 'ccache-4.14.2-windows-x86_64' | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      - name: Restore compiler cache
+        uses: actions/cache/restore@v5
+        with:
+          path: .ccache
+          key: allynx2-ccache-windows-v1-${{ github.sha }}-${{ github.run_id }}
+          restore-keys: |
+            allynx2-ccache-windows-v1-
+
+      - name: Restore ThinLTO cache
+        uses: actions/cache/restore@v5
+        with:
+          path: .lto-cache
+          key: allynx2-lto-windows-v1-${{ github.sha }}-${{ github.run_id }}
+          restore-keys: |
+            allynx2-lto-windows-v1-
+
       - name: Install Vulkan SDK
         shell: pwsh
         run: ./upstream/lichii/tools/windows/install-vulkan-sdk.ps1
@@ -63,6 +92,8 @@ jobs:
         run: |
           set -euo pipefail
           flags='-DWIN32 -D_WINDOWS -DNOMINMAX -flto=thin'
+          mkdir -p .lto-cache
+          lto_cache="/lldltocache:$(cygpath -m "$PWD/.lto-cache") /lldltocachepolicy:cache_size_bytes=1500m"
           cmake -S upstream/lichii -B build/release -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DBUILD_TESTING=OFF \
@@ -78,12 +109,13 @@ jobs:
             -DLICHII_BUILD_TAG=allynx2-ci \
             -DLICHII_BUILD_PLATFORM=windows-x86_64 \
             -DUSE_DISCORD_PRESENCE=OFF \
+            -DUSE_CCACHE=ON \
             -DCMAKE_C_COMPILER="$LLVM_ROOT/bin/clang-cl.exe" \
             -DCMAKE_CXX_COMPILER="$LLVM_ROOT/bin/clang-cl.exe" \
             -DCMAKE_LINKER="$LLVM_ROOT/bin/lld-link.exe" \
             -DCMAKE_AR="$LLVM_ROOT/bin/llvm-lib.exe" \
             -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded \
-            '-DCMAKE_EXE_LINKER_FLAGS=/DEBUG:FULL /OPT:REF /OPT:ICF' \
+            "-DCMAKE_EXE_LINKER_FLAGS=/DEBUG:FULL /OPT:REF /OPT:ICF $lto_cache" \
             "-DCMAKE_C_FLAGS=$flags" \
             "-DCMAKE_CXX_FLAGS=-EHsc $flags"
 
@@ -92,6 +124,15 @@ jobs:
         run: |
           set -euo pipefail
           cmake --build build/release --target lichii lichii-cmd --parallel 2
+
+      - name: Save compiler and ThinLTO caches
+        if: always()
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            .ccache
+            .lto-cache
+          key: allynx2-cache-windows-v1-${{ github.sha }}-${{ github.run_id }}
 
       - name: Package Windows build
         shell: pwsh
