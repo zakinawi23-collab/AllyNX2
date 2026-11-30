@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/windows-build.yml'
+      - 'README.md'
+      - 'UPSTREAM.md'
 
 permissions:
   contents: read
@@ -16,61 +18,95 @@ concurrency:
 
 jobs:
   build:
-    name: Build upstream core for Windows x64
+    name: Build Lichii nx2 for ROG Ally (Windows x64)
     runs-on: windows-2022
     timeout-minutes: 360
     steps:
-      - name: Checkout AllyNX2 build configuration
-        uses: actions/checkout@v4
+      - name: Checkout AllyNX2 configuration
+        uses: actions/checkout@v5
+
       - name: Checkout Lichii nx2 source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: zortos293/Lichii
           ref: nx2
           path: upstream/lichii
           fetch-depth: 1
-      - name: Set up MSVC x64
+
+      - name: Set up MSVC x64 environment
         uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install pinned LLVM toolchain (clang-cl)
+        shell: pwsh
+        run: ./upstream/lichii/tools/windows/install-llvm.ps1
+
+      - name: Install Qt 6.8.3
+        uses: jurplel/install-qt-action@v4
         with:
-          arch: x64
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install Ninja and Qt installer
+          version: '6.8.3'
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          modules: qtcharts qtimageformats
+          cache: true
+
+      - name: Install Vulkan SDK
+        shell: pwsh
+        run: ./upstream/lichii/tools/windows/install-vulkan-sdk.ps1
+
+      - name: Verify Vulkan tools
+        shell: pwsh
+        run: glslangValidator --version
+
+      - name: Configure Lichii
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags='-DWIN32 -D_WINDOWS -DNOMINMAX -flto=thin'
+          cmake -S upstream/lichii -B build/release -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=OFF \
+            -DLICHII_TESTS=OFF \
+            -DLICHII_CMD=ON \
+            -DLICHII_ROOM=OFF \
+            -DLICHII_ROOM_STANDALONE=OFF \
+            -DLICHII_USE_BUNDLED_QT=OFF \
+            -DENABLE_FLYHIGH=ON \
+            -DENABLE_QT_TRANSLATION=ON \
+            -DLICHII_USE_BUNDLED_SDL3=ON \
+            -DENABLE_UPDATE_CHECKER=ON \
+            -DLICHII_BUILD_TAG=allynx2-ci \
+            -DLICHII_BUILD_PLATFORM=windows-x86_64 \
+            -DUSE_DISCORD_PRESENCE=OFF \
+            -DCMAKE_C_COMPILER="$LLVM_ROOT/bin/clang-cl.exe" \
+            -DCMAKE_CXX_COMPILER="$LLVM_ROOT/bin/clang-cl.exe" \
+            -DCMAKE_LINKER="$LLVM_ROOT/bin/lld-link.exe" \
+            -DCMAKE_AR="$LLVM_ROOT/bin/llvm-lib.exe" \
+            -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded \
+            '-DCMAKE_EXE_LINKER_FLAGS=/DEBUG:FULL /OPT:REF /OPT:ICF' \
+            "-DCMAKE_C_FLAGS=$flags" \
+            "-DCMAKE_CXX_FLAGS=-EHsc $flags"
+
+      - name: Build emulator and CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake --build build/release --target lichii lichii-cmd --parallel 2
+
+      - name: Package Windows build
         shell: pwsh
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install aqtinstall
-          choco install ninja --yes --no-progress
-          ninja --version
-      - name: Install Qt 6.8.3 for MSVC 2022
-        shell: pwsh
-        run: |
-          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -m qtcharts -O C:\Qt
-          if (-not (Test-Path 'C:\Qt\6.8.3\msvc2022_64\lib\cmake\Qt6\Qt6Config.cmake')) { throw 'Qt installation was not found.' }
-      - name: Configure
-        shell: pwsh
-        run: |
-          cmake -S upstream/lichii -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLICHII_USE_BUNDLED_QT=OFF -DQt6_DIR=C:/Qt/6.8.3/msvc2022_64/lib/cmake/Qt6 -DLICHII_TESTS=OFF
-      - name: Build GUI
-        shell: pwsh
-        run: |
-          cmake --build build --target lichii --parallel 2
-          if (-not (Test-Path 'build/bin/lichii.exe')) { throw 'Expected build/bin/lichii.exe was not produced.' }
-      - name: Deploy Qt runtime files
-        shell: pwsh
-        run: |
-          & 'C:\Qt\6.8.3\msvc2022_64\bin\windeployqt.exe' --release --compiler-runtime 'build\bin\lichii.exe'
-          if ($LASTEXITCODE -ne 0) { throw 'windeployqt failed.' }
-      - name: Package test build
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path package | Out-Null
-          Copy-Item 'build\bin\*' 'package\' -Recurse -Force
-          Copy-Item 'upstream\lichii\LICENSE.txt' 'package\LICENSE-Lichii.txt'
-          if (Test-Path 'upstream\lichii\LICENSES') { Copy-Item 'upstream\lichii\LICENSES' 'package\LICENSES' -Recurse }
-          Set-Content 'package\BUILD-NOTES.txt' 'TEST BUILD ONLY: built from zortos293/Lichii branch nx2. This is not yet a modified AllyNX2 emulator core.'
+          $bin = 'build/release/bin'
+          foreach ($file in 'lichii.exe', 'eden-cli.exe', 'flyhigh.dll', 'licenses/flyhigh/LICENSE', 'licenses/flyhigh/NOTICE') {
+            if (-not (Test-Path (Join-Path $bin $file) -PathType Leaf)) { throw "Missing build output: $file" }
+          }
+          windeployqt --release --no-translations (Join-Path $bin 'lichii.exe')
+          New-Item -ItemType Directory -Force package | Out-Null
+          Copy-Item (Join-Path $bin '*') package -Recurse -Force
+          Copy-Item 'upstream/lichii/LICENSE.txt' 'package/LICENSE-Lichii.txt'
+          if (Test-Path 'upstream/lichii/LICENSES') { Copy-Item 'upstream/lichii/LICENSES' 'package/LICENSES' -Recurse -Force }
+          Set-Content 'package/BUILD-NOTES.txt' 'AllyNX2 CI test package built from zortos293/Lichii nx2. The emulator core is upstream Lichii, not yet modified/rebranded. Preserve GPL and all third-party notices.'
+
       - name: Upload Windows test artifact
         uses: actions/upload-artifact@v4
         with:
