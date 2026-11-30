@@ -4,11 +4,11 @@
 
 ## Project status
 
-This repository currently contains the project setup and an online Windows build workflow. The emulation core has **not** yet been copied or modified here. The current Windows build workflow still compiles the pinned upstream [Lichii](https://github.com/zortos293/Lichii) `nx2` source: one standard clang-cl + ThinLTO build and one experimental PGO + ThinLTO build using the upstream Windows profile. Both artifacts remain upstream Lichii builds, not yet a distinct AllyNX2 emulator release. PGO is a comparison build, not a guaranteed speed-up for every title.
+This repository currently contains the project setup and an online Windows build workflow. The pinned Lichii source snapshot has now been imported into `core/lichii` (6,675 tree entries, including the root CMake and license files). The Windows workflow has been switched to build from this in-repository source tree. The first build from the imported tree is running; until it passes, there is no verified AllyNX2 binary. The imported code is still the upstream Lichii baseline, not yet an independently rewritten CPU/GPU core.
 
 ## Import the source into AllyNX2
 
-A manual source-import workflow is now available:
+The source-import workflow has completed successfully. Its run is available [here](https://github.com/zakinawi23-collab/AllyNX2/actions/runs/46453513409).
 
 1. Open [GitHub Actions](https://github.com/zakinawi23-collab/AllyNX2/actions).
 2. Select **Import Lichii source into AllyNX2**.
@@ -16,7 +16,7 @@ A manual source-import workflow is now available:
 4. Enter exactly `IMPORT` in the confirmation field and run it.
 5. If the size and license-file checks pass, the workflow commits the pinned source snapshot under `core/lichii`.
 
-This import is a source snapshot, not a history-preserving Git fork. The workflow has been added but has not yet been run. If the source exceeds the safety limits, it stops rather than creating a partial or unsafe import. After a successful import, the build workflow must be switched to compile from `core/lichii` and tested before we call it an AllyNX2 source build.
+This is a source snapshot, not a history-preserving Git fork. The Windows build workflow now points at `core/lichii`; its first build is in progress [here](https://github.com/zakinawi23-collab/AllyNX2/actions/runs/46453793052). If it fails, inspect the job logs and fix the build before publishing any binary.
 
 ## Build the current upstream baseline on GitHub
 
@@ -35,7 +35,7 @@ No compatibility or frame-rate guarantee is made. Switch 2 emulation remains exp
 
 ## Core development
 
-See [CORE-ROADMAP.md](CORE-ROADMAP.md) for the plan to turn this build harness into an independently maintained source fork. The current binaries are still built from the pinned upstream Lichii source; no AllyNX2-specific CPU or GPU core has been implemented yet.
+See [CORE-ROADMAP.md](CORE-ROADMAP.md) for the plan to turn this build harness into an independently maintained source fork. The source now lives in this repository and the Windows build targets it. No AllyNX2-specific CPU or GPU core modifications have been implemented yet.
 
 ## ROG Ally setup and testing
 
