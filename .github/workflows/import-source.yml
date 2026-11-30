@@ -71,6 +71,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add core/lichii core/UPSTREAM-REVISION.txt
+          # The upstream ignore rule 'out/' also matches this tracked source folder.
+          git add -f core/lichii/src/audio_core/out
           if git diff --cached --quiet; then
             echo "No source changes to import."
             exit 0
