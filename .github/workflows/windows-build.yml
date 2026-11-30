@@ -33,7 +33,7 @@ jobs:
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_MAXSIZE: 3000M
-      CCACHE_COMPILERCHECK: ${{ format('string:{0}', hashFiles('upstream/lichii/tools/windows/install-llvm.ps1')) }}
+      CCACHE_COMPILERCHECK: content
     steps:
       - name: Checkout AllyNX2 configuration
         uses: actions/checkout@v5
@@ -151,14 +151,14 @@ jobs:
         uses: actions/cache/save@v5
         with:
           path: .ccache
-          key: allynx2-ccache-windows-v1-${{ github.sha }}-${{ github.run_id }}
+          key: allynx2-ccache-${{ matrix.platform }}-v2-${{ github.sha }}-${{ github.run_id }}
 
       - name: Save ThinLTO cache
         if: always()
         uses: actions/cache/save@v5
         with:
           path: .lto-cache
-          key: allynx2-lto-windows-v1-${{ github.sha }}-${{ github.run_id }}
+          key: allynx2-lto-${{ matrix.platform }}-v2-${{ github.sha }}-${{ github.run_id }}
 
       - name: Package Windows build
         shell: pwsh
