@@ -4,11 +4,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    # Rebuild when the build recipe changes; documentation-only edits stay manual.
     paths:
       - '.github/workflows/windows-build.yml'
-      - 'README.md'
-      - 'UPSTREAM.md'
-      - 'ROG-ALLY-SETUP.md'
 
 permissions:
   contents: read
