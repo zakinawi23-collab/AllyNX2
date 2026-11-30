@@ -17,9 +17,10 @@ Do not replace proven CPU, GPU, memory, or kernel components wholesale just to m
 - CPU translation includes Dynarmic JIT integration.
 - Graphics includes a Vulkan renderer, rasterizer, pipeline and shader caches.
 - Memory handling is implemented in the existing core.
-- The AllyNX2 repository is not yet a source-code fork. The Windows workflow currently checks out and builds the pinned upstream source.
-- A manual **Import Lichii source into AllyNX2** workflow has been added. It has not been run yet. It will copy a checked-out source snapshot into `core/lichii`, retain upstream license files, and stop if the snapshot exceeds safety limits.
-- The import workflow creates a source snapshot, not a history-preserving Git fork. A true fork relationship or full upstream history still needs a separate GitHub-side operation.
+- The pinned upstream source snapshot is now present under `core/lichii` (6,675 tree entries; recursive Git tree not truncated).
+- The manual **Import Lichii source into AllyNX2** workflow completed successfully (run 46453513409).
+- The Windows build workflow has been changed to compile from `core/lichii`; first build from the imported tree is queued/running (run 46453793052).
+- The import is a source snapshot, not a history-preserving Git fork. A true fork relationship or full upstream history still needs a separate GitHub-side operation.
 
 ## Phases
 
