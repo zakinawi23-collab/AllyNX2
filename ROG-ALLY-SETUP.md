@@ -12,6 +12,17 @@ These are conservative starting points, not guaranteed best settings for every g
 4. Leave asynchronous shader compilation at its default unless a game-specific compatibility note says otherwise. Recent Lichii nx2 builds enable bounded asynchronous shaders by default to reduce shader-related freezes.
 5. Test each game at its default handheld resolution/settings before changing several options at once.
 
+## Recommended baseline for first tests
+
+- Start at 1280×720 internal resolution; try 1600×900 only after the game holds its target frame rate.
+- Use Vulkan if the game renders correctly on the current AMD driver.
+- Start with a 30 FPS cap for demanding titles. Try 60 FPS only when the game can sustain it.
+- Leave frame generation off for the first benchmark so we measure real emulator performance. Test it later only if the game and build support it cleanly.
+- Keep the emulator's pipeline/shader cache. Recent Windows AMD builds include a pipeline-binary cache intended to make later launches much faster; the first launch after a build update can still rebuild shaders and stutter.
+- Test while plugged in first with Armoury Crate's normal performance profile, then compare battery mode separately. Keep vents clear and watch temperatures.
+
+The optional PGO build uses an upstream profile trained on Ocarina of Time. It may help some workloads, but it is not trained on every Switch 2 game and is not automatically faster than the standard build. Compare both artifacts using the same scene and settings.
+
 ## If performance is unstable
 
 Change one item at a time and retest the same scene:
