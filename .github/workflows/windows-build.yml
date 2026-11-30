@@ -15,17 +15,25 @@ permissions:
 
 concurrency:
   group: allynx2-windows-build
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     name: Build Lichii nx2 for ROG Ally (Windows x64)
     runs-on: windows-2022
     timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-x86_64
+          - platform: windows-x86_64-pgo
+            pgo: true
+            profile: lichii-windows.profdata
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_MAXSIZE: 3000M
-      CCACHE_COMPILERCHECK: content
+      CCACHE_COMPILERCHECK: ${{ format('string:{0}', hashFiles('upstream/lichii/tools/windows/install-llvm.ps1')) }}
     steps:
       - name: Checkout AllyNX2 configuration
         uses: actions/checkout@v5
@@ -68,17 +76,17 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: .ccache
-          key: allynx2-ccache-windows-v1-${{ github.sha }}-${{ github.run_id }}
+          key: allynx2-ccache-${{ matrix.platform }}-v2-${{ github.sha }}-${{ github.run_id }}
           restore-keys: |
-            allynx2-ccache-windows-v1-
+            allynx2-ccache-${{ matrix.platform }}-v2-
 
       - name: Restore ThinLTO cache
         uses: actions/cache/restore@v5
         with:
           path: .lto-cache
-          key: allynx2-lto-windows-v1-${{ github.sha }}-${{ github.run_id }}
+          key: allynx2-lto-${{ matrix.platform }}-v2-${{ github.sha }}-${{ github.run_id }}
           restore-keys: |
-            allynx2-lto-windows-v1-
+            allynx2-lto-${{ matrix.platform }}-v2-
 
       - name: Install Vulkan SDK
         shell: pwsh
@@ -88,11 +96,23 @@ jobs:
         shell: pwsh
         run: glslangValidator --version
 
+      - name: Verify PGO profile
+        if: matrix.pgo == true
+        shell: pwsh
+        run: |
+          $profile = Join-Path 'upstream/lichii' '${{ matrix.profile }}'
+          if (-not (Test-Path $profile -PathType Leaf) -or (Get-Item $profile).Length -eq 0) { throw "Missing or empty PGO profile: $profile" }
+
       - name: Configure Lichii
         shell: bash
         run: |
           set -euo pipefail
           flags='-DWIN32 -D_WINDOWS -DNOMINMAX -flto=thin'
+          if [ -n '${{ matrix.profile }}' ]; then
+            flags+=" -fprofile-use=$(cygpath -m "$PWD/upstream/lichii/${{ matrix.profile }}")"
+            flags+=" -Wno-error=profile-instr-out-of-date -Wno-error=profile-instr-unprofiled"
+            flags+=" -Wno-error=backend-plugin"
+          fi
           mkdir -p .lto-cache
           lto_cache="/lldltocache:$(cygpath -m "$PWD/.lto-cache") /lldltocachepolicy:cache_size_bytes=1500m"
           cmake -S upstream/lichii -B build/release -G Ninja \
@@ -108,7 +128,7 @@ jobs:
             -DLICHII_USE_BUNDLED_SDL3=ON \
             -DENABLE_UPDATE_CHECKER=ON \
             -DLICHII_BUILD_TAG=allynx2-ci \
-            -DLICHII_BUILD_PLATFORM=windows-x86_64 \
+            -DLICHII_BUILD_PLATFORM=${{ matrix.platform }} \
             -DUSE_DISCORD_PRESENCE=OFF \
             -DUSE_CCACHE=ON \
             -DCMAKE_C_COMPILER="$LLVM_ROOT/bin/clang-cl.exe" \
@@ -152,12 +172,12 @@ jobs:
           Copy-Item (Join-Path $bin '*') package -Recurse -Force
           Copy-Item 'upstream/lichii/LICENSE.txt' 'package/LICENSE-Lichii.txt'
           if (Test-Path 'upstream/lichii/LICENSES') { Copy-Item 'upstream/lichii/LICENSES' 'package/LICENSES' -Recurse -Force }
-          Set-Content 'package/BUILD-NOTES.txt' 'AllyNX2 CI test package built from zortos293/Lichii nx2. The emulator core is upstream Lichii, not yet modified/rebranded. Preserve GPL and all third-party notices.'
+          Set-Content 'package/BUILD-NOTES.txt' 'AllyNX2 CI test package (${{ matrix.platform }}) built from zortos293/Lichii nx2. The emulator core is upstream Lichii, not yet modified/rebranded. Preserve GPL and all third-party notices.'
 
       - name: Upload Windows test artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AllyNX2-Windows-test
+          name: AllyNX2-${{ matrix.platform }}
           path: package/
           if-no-files-found: error
           retention-days: 7
