@@ -4,14 +4,14 @@
 
 ## Project status
 
-This repository currently contains the project setup and an online Windows build workflow. The emulation core has **not** yet been copied or modified here. The workflow checks out the upstream [Lichii](https://github.com/zortos293/Lichii) `nx2` branch for a build, so the resulting test artifact is an upstream Lichii build, not yet a distinct AllyNX2 emulator release.
+This repository currently contains the project setup and an online Windows build workflow. The emulation core has **not** yet been copied or modified here. The workflow builds two Windows variants from the upstream [Lichii](https://github.com/zortos293/Lichii) `nx2` branch: a standard clang-cl + ThinLTO build and an experimental PGO + ThinLTO build using the upstream Windows profile. Both artifacts remain upstream Lichii builds, not yet a distinct AllyNX2 emulator release. PGO is a comparison build, not a guaranteed speed-up for every title.
 
 ## Build on GitHub
 
 1. Open **Actions**.
 2. Select **AllyNX2 Windows build**.
 3. Choose **Run workflow** and confirm.
-4. When it finishes, open the workflow run and download the `AllyNX2-Windows-test` artifact.
+4. When it finishes, open the workflow run and download either `AllyNX2-windows-x86_64` or `AllyNX2-windows-x86_64-pgo`.
 
 The first build may take a while because CMake downloads and builds dependencies. The workflow is manual so it does not consume runner time on every README edit.
 
