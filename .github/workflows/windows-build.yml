@@ -2,6 +2,10 @@ name: AllyNX2 Windows build
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/windows-build.yml'
 
 permissions:
   contents: read
