@@ -1,0 +1,79 @@
+name: Import Lichii source into AllyNX2
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type IMPORT to confirm copying the pinned upstream source into core/lichii
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: allynx2-source-import
+  cancel-in-progress: false
+
+jobs:
+  import-source:
+    if: inputs.confirm == 'IMPORT'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout AllyNX2
+        uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout pinned Lichii source
+        uses: actions/checkout@v5
+        with:
+          repository: zortos293/Lichii
+          ref: 92445479e4cf95512079f85259e244facb0b1b84
+          path: upstream/lichii
+          fetch-depth: 1
+
+      - name: Check source size and copy source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f upstream/lichii/LICENSE.txt
+          mkdir -p core/lichii
+          rsync -a --delete --exclude='.git' upstream/lichii/ core/lichii/
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("core/lichii")
+          files = [p for p in root.rglob("*") if p.is_file()]
+          oversized = [(p, p.stat().st_size) for p in files if p.stat().st_size >= 90 * 1024 * 1024]
+          total = sum(size for _, size in ((p, p.stat().st_size) for p in files))
+          print(f"Imported source files: {len(files)}")
+          print(f"Working tree size: {total / (1024**2):.1f} MiB")
+          if oversized:
+              for path, size in oversized:
+                  print(f"File too large for safe GitHub import: {path} ({size / (1024**2):.1f} MiB)")
+              raise SystemExit("Import stopped: review large files and use Git LFS or a proper upstream fork.")
+          if total > 500 * 1024 * 1024:
+              raise SystemExit("Import stopped: source snapshot exceeds the 500 MiB safety limit.")
+          PY
+          cat > core/UPSTREAM-REVISION.txt <<'EOF'
+          Upstream: https://github.com/zortos293/Lichii
+          Branch monitored: nx2
+          Imported revision: 92445479e4cf95512079f85259e244facb0b1b84
+          Imported by: AllyNX2 source-import workflow
+          This is a source snapshot, not a history-preserving Git fork. Preserve GPLv3 and all third-party license notices.
+          EOF
+
+      - name: Commit imported source snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add core/lichii core/UPSTREAM-REVISION.txt
+          if git diff --cached --quiet; then
+            echo "No source changes to import."
+            exit 0
+          fi
+          git commit -m "Import pinned Lichii source snapshot"
+          git push origin HEAD:main
