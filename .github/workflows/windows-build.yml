@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build Lichii nx2 for ROG Ally (Windows x64)
+    name: Build AllyNX2 source for ROG Ally (Windows x64)
     runs-on: windows-2022
     timeout-minutes: 360
     strategy:
@@ -36,21 +36,12 @@ jobs:
       - name: Checkout AllyNX2 configuration
         uses: actions/checkout@v5
 
-      - name: Checkout Lichii nx2 source
-        uses: actions/checkout@v5
-        with:
-          repository: zortos293/Lichii
-          # Reproducible baseline; update deliberately after reviewing upstream changes.
-          ref: 92445479e4cf95512079f85259e244facb0b1b84
-          path: upstream/lichii
-          fetch-depth: 1
-
       - name: Set up MSVC x64 environment
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: Install pinned LLVM toolchain (clang-cl)
         shell: pwsh
-        run: ./upstream/lichii/tools/windows/install-llvm.ps1
+        run: ./core/lichii/tools/windows/install-llvm.ps1
 
       - name: Install Qt 6.8.3
         uses: jurplel/install-qt-action@v4
@@ -89,7 +80,7 @@ jobs:
 
       - name: Install Vulkan SDK
         shell: pwsh
-        run: ./upstream/lichii/tools/windows/install-vulkan-sdk.ps1
+        run: ./core/lichii/tools/windows/install-vulkan-sdk.ps1
 
       - name: Verify Vulkan tools
         shell: pwsh
@@ -99,22 +90,22 @@ jobs:
         if: matrix.pgo == true
         shell: pwsh
         run: |
-          $profile = Join-Path 'upstream/lichii' '${{ matrix.profile }}'
+          $profile = Join-Path 'core/lichii' '${{ matrix.profile }}'
           if (-not (Test-Path $profile -PathType Leaf) -or (Get-Item $profile).Length -eq 0) { throw "Missing or empty PGO profile: $profile" }
 
-      - name: Configure Lichii
+      - name: Configure AllyNX2 core
         shell: bash
         run: |
           set -euo pipefail
           flags='-DWIN32 -D_WINDOWS -DNOMINMAX -flto=thin'
           if [ -n '${{ matrix.profile }}' ]; then
-            flags+=" -fprofile-use=$(cygpath -m "$PWD/upstream/lichii/${{ matrix.profile }}")"
+            flags+=" -fprofile-use=$(cygpath -m "$PWD/core/lichii/${{ matrix.profile }}")"
             flags+=" -Wno-error=profile-instr-out-of-date -Wno-error=profile-instr-unprofiled"
             flags+=" -Wno-error=backend-plugin"
           fi
           mkdir -p .lto-cache
           lto_cache="/lldltocache:$(cygpath -m "$PWD/.lto-cache") /lldltocachepolicy:cache_size_bytes=1500m"
-          cmake -S upstream/lichii -B build/release -G Ninja \
+          cmake -S core/lichii -B build/release -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DBUILD_TESTING=OFF \
             -DLICHII_TESTS=OFF \
@@ -139,7 +130,7 @@ jobs:
             "-DCMAKE_C_FLAGS=$flags" \
             "-DCMAKE_CXX_FLAGS=-EHsc $flags"
 
-      - name: Build emulator and CLI
+      - name: Build AllyNX2 emulator and CLI
         shell: bash
         run: |
           set -euo pipefail
@@ -159,7 +150,7 @@ jobs:
           path: .lto-cache
           key: allynx2-lto-${{ matrix.platform }}-v2-${{ github.sha }}-${{ github.run_id }}
 
-      - name: Package Windows build
+      - name: Package AllyNX2 Windows build
         shell: pwsh
         run: |
           $bin = 'build/release/bin'
@@ -169,9 +160,9 @@ jobs:
           windeployqt --release --no-translations (Join-Path $bin 'lichii.exe')
           New-Item -ItemType Directory -Force package | Out-Null
           Copy-Item (Join-Path $bin '*') package -Recurse -Force
-          Copy-Item 'upstream/lichii/LICENSE.txt' 'package/LICENSE-Lichii.txt'
-          if (Test-Path 'upstream/lichii/LICENSES') { Copy-Item 'upstream/lichii/LICENSES' 'package/LICENSES' -Recurse -Force }
-          Set-Content 'package/BUILD-NOTES.txt' 'AllyNX2 CI test package (${{ matrix.platform }}) built from zortos293/Lichii nx2. The emulator core is upstream Lichii, not yet modified/rebranded. Preserve GPL and all third-party notices.'
+          Copy-Item 'core/lichii/LICENSE.txt' 'package/LICENSE-Lichii.txt'
+          if (Test-Path 'core/lichii/LICENSES') { Copy-Item 'core/lichii/LICENSES' 'package/LICENSES' -Recurse -Force }
+          Set-Content 'package/BUILD-NOTES.txt' 'AllyNX2 CI test package (${{ matrix.platform }}) built from the source snapshot in core/lichii. The core is an imported Lichii baseline; AllyNX2-specific CPU/GPU modifications are not yet implemented. Preserve GPL and all third-party notices.'
 
       - name: Upload Windows test artifact
         uses: actions/upload-artifact@v4
