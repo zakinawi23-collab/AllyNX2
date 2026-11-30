@@ -18,15 +18,18 @@ Do not replace proven CPU, GPU, memory, or kernel components wholesale just to m
 - Graphics includes a Vulkan renderer, rasterizer, pipeline and shader caches.
 - Memory handling is implemented in the existing core.
 - The AllyNX2 repository is not yet a source-code fork. The Windows workflow currently checks out and builds the pinned upstream source.
+- A manual **Import Lichii source into AllyNX2** workflow has been added. It has not been run yet. It will copy a checked-out source snapshot into `core/lichii`, retain upstream license files, and stop if the snapshot exceeds safety limits.
+- The import workflow creates a source snapshot, not a history-preserving Git fork. A true fork relationship or full upstream history still needs a separate GitHub-side operation.
 
 ## Phases
 
 ### 1. Establish a real source fork
 
-- Bring the complete upstream source and its submodules/dependency metadata into AllyNX2 without losing history or license notices.
+- Import the complete upstream source and dependency metadata into AllyNX2 without losing license notices.
 - Preserve GPL and all inherited third-party notices and corresponding source.
 - Build from the AllyNX2 repository itself; stop checking out upstream source during every build.
 - Keep a documented upstream sync process and review every imported change.
+- Preserve upstream attribution. The first import workflow is a source snapshot; history preservation remains a follow-up task.
 
 ### 2. Make the AllyNX2 application identity real
 
