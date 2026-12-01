@@ -1,6 +1,10 @@
 name: Import Lichii source into AllyNX2
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'core/UPSTREAM-REVISION.txt'
   workflow_dispatch:
     inputs:
       confirm:
@@ -17,7 +21,7 @@ concurrency:
 
 jobs:
   import-source:
-    if: inputs.confirm == 'IMPORT'
+    if: github.event_name == 'push' || inputs.confirm == 'IMPORT'
     runs-on: ubuntu-22.04
     timeout-minutes: 30
     steps:
@@ -30,7 +34,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: zortos293/Lichii
-          ref: 92445479e4cf95512079f85259e244facb0b1b84
+          ref: 497d6c13c86fa63ee5e47443bc31b3518c893d9e
           path: upstream/lichii
           fetch-depth: 1
 
@@ -59,7 +63,7 @@ jobs:
           cat > core/UPSTREAM-REVISION.txt <<'EOF'
           Upstream: https://github.com/zortos293/Lichii
           Branch monitored: nx2
-          Imported revision: 92445479e4cf95512079f85259e244facb0b1b84
+          Imported revision: 497d6c13c86fa63ee5e47443bc31b3518c893d9e
           Imported by: AllyNX2 source-import workflow
           This is a source snapshot, not a history-preserving Git fork. Preserve GPLv3 and all third-party license notices.
           EOF
