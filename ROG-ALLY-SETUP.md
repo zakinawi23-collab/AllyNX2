@@ -23,6 +23,21 @@ These are conservative starting points, not guaranteed best settings for every g
 
 The optional PGO build uses an upstream profile trained on Ocarina of Time. It may help some workloads, but it is not trained on every Switch 2 game and is not automatically faster than the standard build. Compare both artifacts using the same scene and settings.
 
+## Ocarina of Time (Switch 2) on the ROG Ally Z1 Extreme
+
+The pinned nx2 source includes Ocarina-specific support. These are the conservative settings to use for the first device test; they do not guarantee a particular FPS:
+
+- Use Vulkan on the Ally's AMD RDNA 3 iGPU.
+- Keep the bundled Switch 2 defaults: GPU split (`EDEN_NX2_SPLIT=2`) and GPU fence batching (`EDEN_NX2_FENCE_BATCH=1`). Do not force buffer downloads or disable reactive handling as generic tweaks.
+- Leave `EDEN_NX2_FRAMES_AHEAD` unset. The emulator selects the Ocarina-specific previous-frame fence policy automatically; forcing this globally can hurt other titles.
+- Keep the built-in **Dynamic FPS by Dark** Ocarina add-on enabled at its default. Keep CPU clock at Normal while evaluating it; CPU Boost/Overclock changes the guest counter timing. Its correct game speed still needs live validation.
+- Keep the frame limit at 60 FPS for the first test. The upstream Ocarina notes document audio/gameplay timing bugs with higher limits; do not enable FPS Unlock as a first-step performance tweak.
+- Start at 1280×720. Do not enable extra resolution scaling until the game is stable.
+- Keep the Windows page file enabled on the SSD and allow it to grow. Ocarina's tensor-core shader workloads can require several gigabytes during compilation, while the game commits a large guest-memory range. On a 16 GB shared-memory Ally, a small or disabled page file can cause Vulkan out-of-host-memory failures.
+- Expect the first launch to compile shaders. Keep the pipeline cache; later launches should reuse it.
+
+The PGO artifact is built with the upstream Ocarina-trained profile. It is the first build to test, but its advantage over standard must still be measured on the Ally. The upstream AMD notes and Ocarina Dynamic FPS notes are in `core/lichii/docs/nx2/amd.md` and `core/lichii/docs/nx2/ocarina-dynamic-fps.md`.
+
 ## If performance is unstable
 
 Change one item at a time and retest the same scene:
