@@ -2,11 +2,14 @@ name: AllyNX2 Windows build
 
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Import Lichii source into AllyNX2"]
+    types: [completed]
   push:
     branches: [main]
-    # Rebuild when the build recipe changes; documentation-only edits stay manual.
+    # Only build-recipe changes trigger a direct build; imported source builds after its import workflow completes.
     paths:
-      - '.github/workflows/windows-build.yml'
+      - '.github/workflows/import-source.yml'
 
 permissions:
   contents: read
@@ -17,6 +20,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     name: Build AllyNX2 source for ROG Ally (Windows x64)
     runs-on: windows-2022
     timeout-minutes: 360
