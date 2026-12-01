@@ -38,6 +38,17 @@ The pinned nx2 source includes Ocarina-specific support. These are the conservat
 
 The PGO artifact is built with the upstream Ocarina-trained profile. It is the first build to test, but its advantage over standard must still be measured on the Ally. The upstream AMD notes and Ocarina Dynamic FPS notes are in `core/lichii/docs/nx2/amd.md` and `core/lichii/docs/nx2/ocarina-dynamic-fps.md`.
 
+## Ocarina shader warm-up (recommended)
+
+The imported nx2 source already includes **Precompile All Shaders** as a per-game action for Vulkan. For Ocarina of Time, use it after the game has created its own shader/pipeline cache:
+
+1. Launch Ocarina once and let it reach gameplay, then close it normally so its title cache can be saved.
+2. In the game list, open Ocarina's context menu and choose **Precompile All Shaders**.
+3. Start the game and let the loading-screen warm-up finish. Do not interrupt the first full pass unless necessary.
+4. Keep the shader and Vulkan pipeline cache folders between launches. Rebuilding or deleting them throws away the benefit.
+
+This warm-up uses only the user's own game files and local cache. It can reduce shader-compilation stalls, but it cannot prebuild every possible graphics state or remove unrelated CPU/GPU bottlenecks. The upstream notes report about 5 seconds for Ocarina's extraction stage on one test setup; actual pipeline warm-up time depends on the Ally, driver and cache contents. This feature is already in the imported source; no speculative shader code change is needed.
+
 ## If performance is unstable
 
 Change one item at a time and retest the same scene:
