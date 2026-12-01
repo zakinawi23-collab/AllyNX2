@@ -161,8 +161,9 @@ jobs:
           New-Item -ItemType Directory -Force package | Out-Null
           Copy-Item (Join-Path $bin '*') package -Recurse -Force
           Copy-Item 'core/lichii/LICENSE.txt' 'package/LICENSE-Lichii.txt'
+          Copy-Item 'ROG-ALLY-SETUP.md' 'package/ROG-ALLY-SETUP.md'
           if (Test-Path 'core/lichii/LICENSES') { Copy-Item 'core/lichii/LICENSES' 'package/LICENSES' -Recurse -Force }
-          Set-Content 'package/BUILD-NOTES.txt' 'AllyNX2 CI test package (${{ matrix.platform }}) built from the source snapshot in core/lichii. The core is an imported Lichii baseline; AllyNX2-specific CPU/GPU modifications are not yet implemented. Preserve GPL and all third-party notices.'
+          Set-Content 'package/BUILD-NOTES.txt' 'AllyNX2 Windows test package (${{ matrix.platform }}). The PGO variant uses the upstream Ocarina-trained profile. The imported Lichii nx2 baseline includes Ocarina-specific Dynamic FPS support, AMD Vulkan workarounds, GPU split and fence batching. No AllyNX2-specific CPU/GPU core rewrite is claimed. See ROG-ALLY-SETUP.md for the conservative ROG Ally Ocarina profile. Preserve GPL and all third-party notices.'
 
       - name: Upload Windows test artifact
         uses: actions/upload-artifact@v4
