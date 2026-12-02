@@ -13,7 +13,7 @@ Do not replace proven CPU, GPU, memory or kernel components wholesale just to ma
 ## Current baseline
 
 - Upstream: [zortos293/Lichii](https://github.com/zortos293/Lichii), branch `nx2`.
-- Pinned source baseline at import: `92445479e4cf95512079f85259e244facb0b1b84`.
+- Exact imported source revision: `497d6c13c86fa63ee5e47443bc31b3518c893d9e`.
 - CPU translation includes Dynarmic JIT integration.
 - Graphics includes a Vulkan renderer, rasterizer, pipeline and shader caches.
 - Memory handling is implemented in the imported core.
