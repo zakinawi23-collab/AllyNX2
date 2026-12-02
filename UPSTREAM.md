@@ -2,7 +2,8 @@
 
 - Upstream project: https://github.com/zortos293/Lichii
 - Upstream branch monitored: `nx2`
-- Pinned build baseline at source import: `92445479e4cf95512079f85259e244facb0b1b84` (reviewed 30 Nov 2026)
+- Exact imported revision recorded by the source-import workflow: `497d6c13c86fa63ee5e47443bc31b3518c893d9e`
+- Imported revision: `497d6c13c86fa63ee5e47443bc31b3518c893d9e` (reviewed 30 Nov 2026)
 - Upstream build guide: https://github.com/zortos293/Lichii/blob/nx2/docs/Build.md
 - Upstream root license: GNU GPL version 3 (see `core/lichii/LICENSE.txt`).
 
