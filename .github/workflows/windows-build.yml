@@ -7,8 +7,9 @@ on:
     types: [completed]
   push:
     branches: [main]
-    # Only build-recipe changes trigger a direct build; imported source builds after its import workflow completes.
+    # Rebuild when either workflow recipe changes; source imports also trigger via workflow_run.
     paths:
+      - '.github/workflows/windows-build.yml'
       - '.github/workflows/import-source.yml'
 
 permissions:
@@ -61,9 +62,28 @@ jobs:
         shell: pwsh
         run: |
           $zip = Join-Path $env:RUNNER_TEMP 'ccache.zip'
-          Invoke-WebRequest -OutFile $zip https://github.com/ccache/ccache/releases/download/v4.14.2/ccache-4.14.2-windows-x86_64.zip
-          if ((Get-FileHash -Algorithm SHA256 $zip).Hash -ne '6993ce645e53192cec592ee23186200b574ac4c59097ecde8d9cfd681b47ae84') { throw 'ccache checksum mismatch' }
-          Expand-Archive $zip -DestinationPath $env:RUNNER_TEMP
+          $baseUrl = 'https://github.com/ccache/ccache/releases/download/v4.14.2/ccache-4.14.2-windows-x86_64.zip'
+          $expectedHash = '6993ce645e53192cec592ee23186200b574ac4c59097ecde8d9cfd681b47ae84'
+          $downloaded = $false
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
+            try {
+              if (Test-Path $zip) { Remove-Item $zip -Force }
+              # Cache-bust the release URL to avoid stale, expired GitHub asset redirects.
+              $url = "${baseUrl}?cachebust=$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)-$attempt"
+              & curl.exe --fail --location --silent --show-error --retry 2 --retry-all-errors --retry-delay 2 --output $zip $url
+              if ($LASTEXITCODE -ne 0) { throw "ccache download failed with curl exit code $LASTEXITCODE" }
+              $actualHash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
+              if ($actualHash -ne $expectedHash) { throw "ccache SHA256 mismatch: $actualHash" }
+              $downloaded = $true
+              break
+            } catch {
+              if ($attempt -eq 3) { throw }
+              Write-Warning "ccache download attempt $attempt failed: $_"
+              Start-Sleep -Seconds 3
+            }
+          }
+          if (-not $downloaded) { throw 'Unable to download verified ccache archive after 3 attempts.' }
+          Expand-Archive $zip -DestinationPath $env:RUNNER_TEMP -Force
           Join-Path $env:RUNNER_TEMP 'ccache-4.14.2-windows-x86_64' | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
 
       - name: Restore compiler cache
