@@ -1,48 +1,45 @@
 # AllyNX2
 
-**AllyNX2** is a Windows-first development workspace for an experimental Nintendo Switch / Switch 2 emulator, aimed at testing on the ASUS ROG Ally Z1 Extreme.
+**AllyNX2** is a Windows-first development workspace for an experimental Nintendo Switch / Switch 2 emulator, with the ASUS ROG Ally Z1 Extreme as the primary test device.
 
 ## Project status
 
-This repository currently contains the project setup and an online Windows build workflow. The pinned Lichii source snapshot has now been imported into `core/lichii` (6,675 tree entries, including the root CMake and license files). The Windows workflow has been switched to build from this in-repository source tree. The first build from the imported tree is running; until it passes, there is no verified AllyNX2 binary. The imported code is still the upstream Lichii baseline, not yet an independently rewritten CPU/GPU core.
+The pinned Lichii `nx2` source snapshot is imported under `core/lichii` (6,675 tree entries). The Windows build workflow compiles this in-repository snapshot. This is an imported upstream baseline, not yet an independently rewritten CPU/GPU core.
 
-## Import the source into AllyNX2
+Latest imported-source build (1 Dec 2026):
+- **PGO build:** completed successfully, including compile, package and artifact upload.
+- **Standard build:** stopped before CMake configuration because the ccache release download returned a transient expired GitHub asset redirect (HTTP 618 / jwt:expired). This was an infrastructure download failure, not a compiler error.
+- A workflow fix now cache-busts and retries the verified ccache download, and pushes to either workflow file trigger a fresh build.
 
-The source-import workflow has completed successfully. Its run is available [here](https://github.com/zakinawi23-collab/AllyNX2/actions/runs/46453513409).
+See the [latest build run](https://github.com/zakinawi23-collab/AllyNX2/actions/runs/46565363074) and the [GitHub Actions page](https://github.com/zakinawi23-collab/AllyNX2/actions).
 
-1. Open [GitHub Actions](https://github.com/zakinawi23-collab/AllyNX2/actions).
-2. Select **Import Lichii source into AllyNX2**.
-3. Choose **Run workflow**.
-4. Enter exactly `IMPORT` in the confirmation field and run it.
-5. If the size and license-file checks pass, the workflow commits the pinned source snapshot under `core/lichii`.
-
-This is a source snapshot, not a history-preserving Git fork. The Windows build workflow now points at `core/lichii`; its first build is in progress [here](https://github.com/zakinawi23-collab/AllyNX2/actions/runs/46453793052). If it fails, inspect the job logs and fix the build before publishing any binary.
-
-## Build the current upstream baseline on GitHub
+## Build on GitHub
 
 1. Open **Actions**.
 2. Select **AllyNX2 Windows build**.
-3. Choose **Run workflow** and confirm.
-4. When it finishes, open the workflow run and download either `AllyNX2-windows-x86_64` or `AllyNX2-windows-x86_64-pgo`.
+3. Choose **Run workflow**.
+4. Download `AllyNX2-windows-x86_64` or `AllyNX2-windows-x86_64-pgo` from a successful run.
 
-The first build may take a while because CMake downloads and builds dependencies. The workflow is manual so it does not consume runner time on every README edit.
+Artifacts are temporary test packages, not a signed public release. The workflow currently retains them for seven days.
 
-## Target device
+## Primary test device
 
-Initial target: ASUS ROG Ally Z1 Extreme (Windows 11, AMD Ryzen Z1 Extreme / RDNA 3).
+ASUS ROG Ally (2023), Ryzen Z1 Extreme:
+- CPU: 8-core / 16-thread AMD Zen 4.
+- GPU: integrated AMD Radeon RDNA 3, 12 compute units, up to 2.7 GHz.
+- Memory: 16 GB LPDDR5-6400 shared system memory.
+- Graphics API target: Vulkan.
 
-No compatibility or frame-rate guarantee is made. Switch 2 emulation remains experimental and depends on the game, emulator revision, graphics driver and settings. Test with legally obtained game data and system files only. This repository does not provide games, keys, firmware or instructions to obtain them.
+Start with the conservative profile in [ROG-ALLY-SETUP.md](ROG-ALLY-SETUP.md). Measure frame pacing, 1% lows, shader stutter, crashes, temperatures and power mode separately; do not promise universal compatibility or a fixed FPS.
 
 ## Core development
 
-See [CORE-ROADMAP.md](CORE-ROADMAP.md) for the plan to turn this build harness into an independently maintained source fork. The source now lives in this repository and the Windows build targets it. No AllyNX2-specific CPU or GPU core modifications have been implemented yet.
+See [CORE-ROADMAP.md](CORE-ROADMAP.md). The next engineering stages are reproducible baseline testing on the actual Ally, then targeted CPU/GPU/memory optimization backed by profiling and correctness tests. No AllyNX2-specific CPU/GPU core rewrite is currently claimed.
 
-## ROG Ally setup and testing
+## Import and upstream
 
-See [ROG-ALLY-SETUP.md](ROG-ALLY-SETUP.md) for conservative performance tuning, memory cautions, and a repeatable game test checklist.
+The source-import workflow and pinned upstream details are documented in [UPSTREAM.md](UPSTREAM.md). The import is a source snapshot, not a history-preserving Git fork; preserving upstream history remains a separate task.
 
-## Upstream and licensing
+Lichii is licensed under GNU GPL v3. Preserve all inherited copyright notices, SPDX headers, third-party licenses and corresponding-source obligations. See [LICENSE.txt](core/lichii/LICENSE.txt) and the upstream [LICENSES directory](https://github.com/zortos293/Lichii/tree/nx2/LICENSES).
 
-The initial build source is [zortos293/Lichii](https://github.com/zortos293/Lichii), branch `nx2`. Lichii's root license is GNU GPL v3; inherited source files and dependencies retain their own copyright and license notices. See [UPSTREAM.md](UPSTREAM.md), [LICENSE.txt](LICENSE.txt), and the upstream [LICENSES directory](https://github.com/zortos293/Lichii/tree/nx2/LICENSES).
-
-AllyNX2 is an independent community project and is not affiliated with or endorsed by Nintendo or the Lichii developers.
+AllyNX2 is an independent community project and is not affiliated with or endorsed by Nintendo or the Lichii developers. Do not distribute commercial games, encryption keys, firmware or proprietary system files.
