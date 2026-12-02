@@ -2,48 +2,52 @@
 
 ## Goal
 
-Turn AllyNX2 from a build harness into a maintained emulator fork with its own source tree, product identity, reproducible builds, and measured performance work for the ASUS ROG Ally Z1 Extreme.
+Turn AllyNX2 from an imported emulator baseline into a maintained, independently developed fork with reproducible builds, a clear product identity and measured performance work for the ASUS ROG Ally Z1 Extreme.
 
-This is an incremental engineering plan, not a claim that a new emulator core already exists. The current executable is still built from upstream Lichii source.
+This is incremental engineering, not a claim that a new emulator core already exists. The current executable is still built from imported upstream Lichii source.
 
 ## Engineering rule
 
-Do not replace proven CPU, GPU, memory, or kernel components wholesale just to make the code look different. Preserve working implementations first, create an independently maintained fork, then replace or optimize individual subsystems only when profiling, compatibility tests, and correctness tests justify the change.
+Do not replace proven CPU, GPU, memory or kernel components wholesale just to make the code look different. Preserve working implementations first; optimize or replace individual subsystems only when profiling, compatibility tests and correctness tests justify the change.
 
 ## Current baseline
 
 - Upstream: [zortos293/Lichii](https://github.com/zortos293/Lichii), branch `nx2`.
-- Pinned baseline: `92445479e4cf95512079f85259e244facb0b1b84`.
+- Pinned source baseline at import: `92445479e4cf95512079f85259e244facb0b1b84`.
 - CPU translation includes Dynarmic JIT integration.
 - Graphics includes a Vulkan renderer, rasterizer, pipeline and shader caches.
-- Memory handling is implemented in the existing core.
-- The pinned upstream source snapshot is now present under `core/lichii` (6,675 tree entries; recursive Git tree not truncated).
-- The manual **Import Lichii source into AllyNX2** workflow completed successfully (run 46453513409).
-- The Windows build workflow has been changed to compile from `core/lichii`; first build from the imported tree is queued/running (run 46453793052).
-- The import is a source snapshot, not a history-preserving Git fork. A true fork relationship or full upstream history still needs a separate GitHub-side operation.
+- Memory handling is implemented in the imported core.
+- Source snapshot is present under `core/lichii` (6,675 tree entries).
+- The import workflow completed successfully.
+- The imported-source PGO Windows build completed compilation and packaging on 1 Dec 2026.
+- The Standard matrix leg failed before CMake because the ccache download received an expired GitHub release redirect (HTTP 618); a cache-busting retry fix is now committed.
+- The import is a source snapshot, not a history-preserving Git fork. Full upstream history remains a follow-up.
 
 ## Phases
 
-### 1. Establish a real source fork
+### 1. Stabilize the build and preserve provenance
 
-- Import the complete upstream source and dependency metadata into AllyNX2 without losing license notices.
+- Keep builds compiling from the in-repository source snapshot.
+- Make dependency downloads retryable and verify every downloaded archive with a pinned SHA-256.
+- Keep standard and PGO artifacts separate and compare them on identical test scenes.
 - Preserve GPL and all inherited third-party notices and corresponding source.
-- Build from the AllyNX2 repository itself; stop checking out upstream source during every build.
-- Keep a documented upstream sync process and review every imported change.
-- Preserve upstream attribution. The first import workflow is a source snapshot; history preservation remains a follow-up task.
+- Document and review each upstream sync.
 
-### 2. Make the AllyNX2 application identity real
+### 2. Establish the ROG Ally baseline
+
+Primary device: ASUS ROG Ally (2023), Ryzen Z1 Extreme, integrated AMD Radeon RDNA 3 (12 CUs), 16 GB shared LPDDR5 memory, Windows 11.
+
+- Record BIOS, Windows build, AMD driver, Armoury Crate power profile and AC/battery state.
+- Capture resolution, frame cap, average FPS, 1% lows, frame-time spikes, temperature, power draw and crashes.
+- Run the same repeatable scene on Standard and PGO builds.
+- Keep shader/pipeline caches between runs and separate first-run shader compilation from steady-state performance.
+- Validate boot, gameplay, rendering, audio, save/load and suspend/resume with legally obtained game data.
+
+### 3. Make the AllyNX2 application identity real
 
 - Rename application metadata, executable branding, icons, settings paths, update channel and package names.
 - Keep compatibility with existing user data where practical; never silently overwrite saves or configuration.
 - Keep upstream attribution and license information visible.
-
-### 3. Measure the ROG Ally baseline
-
-- Add repeatable CPU, GPU, shader-compilation, memory, frame-time and battery/thermal test procedures.
-- Record game version, emulator commit, graphics driver, power profile, resolution and settings.
-- Compare standard and PGO builds using the same scenes and settings.
-- Treat average FPS, 1% lows, stutter, crashes and correctness as separate measurements.
 
 ### 4. Optimize the graphics path
 
@@ -58,7 +62,7 @@ Do not replace proven CPU, GPU, memory, or kernel components wholesale just to m
 - Profile guest memory mapping, page tracking and CPU/GPU memory transfers.
 - Make targeted changes behind tests; do not trade emulation correctness for a misleading FPS gain.
 
-### 6. Compatibility and release gates
+### 6. Release gates
 
 - Run unit/regression tests and validate boot, gameplay, rendering, audio, save/load and suspend/resume.
 - Test multiple legally dumped titles and versions; do not claim universal compatibility.
@@ -71,4 +75,4 @@ The target is stable frame pacing and the best practical performance the Z1 Extr
 
 ## Legal and licensing boundaries
 
-AllyNX2 will not distribute commercial games, encryption keys, console firmware, or proprietary system files. Users must supply files they are legally entitled to use. Preserve the upstream GPL obligations and all third-party licenses.
+AllyNX2 will not distribute commercial games, encryption keys, console firmware or proprietary system files. Users must supply files they are legally entitled to use. Preserve upstream GPL obligations and all third-party licenses.
