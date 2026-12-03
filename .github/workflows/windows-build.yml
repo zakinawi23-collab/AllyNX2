@@ -6,7 +6,7 @@ on:
     workflows: ["Import Lichii source into AllyNX2"]
     types: [completed]
   push:
-    branches: [main, 'fix/**']
+    branches: [main, 'fix/**', 'feat/**']
     # Rebuild for emulator source, packaging instructions, and workflow changes.
     # Source imports also trigger via workflow_run; this path covers direct code fixes.
     paths:
