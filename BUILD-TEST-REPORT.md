@@ -28,7 +28,7 @@ Run: https://github.com/zakinawi23-collab/AllyNX2/actions/runs/47101621420
 Commit: `2d8719a11d05a4cd1f050b7f03f97703626f979e`  
 Status at report time: **in progress**.
 
-Completed steps: runner setup, checkout, Linux dependency installation, Qt 6.8.3 installation, cache restore. CMake configuration is in progress. Build, CTest and NX2-specific checks have not yet run, so no Linux test pass is claimed.
+Completed steps: runner setup, checkout, Linux dependency installation, Qt 6.8.3 installation, cache restore. CMake configuration completed successfully. The Linux emulator and test-target build is in progress. CTest and NX2-specific checks have not yet run, so no Linux test pass is claimed.
 
 Planned checks after configuration:
 - Compile the emulator and test targets with CMake/Ninja.
