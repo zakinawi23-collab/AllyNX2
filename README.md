@@ -4,14 +4,27 @@
 
 ## Project status
 
-The pinned Lichii `nx2` source snapshot is imported under `core/lichii` (6,675 tree entries). The Windows build workflow compiles this in-repository snapshot. This is an imported upstream baseline, not yet an independently rewritten CPU/GPU core.
+The pinned Lichii `nx2` source snapshot is imported under `core/lichii` (6,675 tree entries). The Windows build workflow compiles this in-repository snapshot. This is an imported upstream baseline, not yet a history-preserving Git fork or an independently rewritten CPU/GPU core.
 
-Latest imported-source build (1 Dec 2026):
-- **PGO build:** completed successfully, including compile, package and artifact upload.
-- **Standard build:** stopped before CMake configuration because the ccache release download returned a transient expired GitHub asset redirect (HTTP 618 / jwt:expired). This was an infrastructure download failure, not a compiler error.
-- A workflow fix now cache-busts and retries the verified ccache download, and pushes to either workflow file trigger a fresh build.
+Latest Windows build (2 Dec 2026, run #16):
+- **Standard Windows x64:** build, package and artifact upload succeeded.
+- **PGO Windows x64:** build, package and artifact upload succeeded.
+- The ccache download retry and SHA-256 verification step passed in both jobs.
+- Temporary artifacts: `AllyNX2-windows-x86_64` and `AllyNX2-windows-x86_64-pgo` (seven-day retention).
 
-See the [latest build run](https://github.com/zakinawi23-collab/AllyNX2/actions/runs/46565363074) and the [GitHub Actions page](https://github.com/zakinawi23-collab/AllyNX2/actions).
+See the [successful Windows build run](https://github.com/zakinawi23-collab/AllyNX2/actions/runs/46870633067) and the [GitHub Actions page](https://github.com/zakinawi23-collab/AllyNX2/actions).
+
+A separate Linux workflow now builds with unit tests enabled and runs CTest plus NX2-specific checks (GPU trace replay, cache instrumentation, ThreadWorker wake-ups, offline RADV shader checks and Switch discovery). Its first run is in progress: [Linux test run #1](https://github.com/zakinawi23-collab/AllyNX2/actions/runs/47101621420). A passing compile alone is not a passing test suite.
+
+## Switch 2 compatibility status
+
+The imported `nx2` source contains substantial experimental Switch 2 work, but compatibility is still incomplete and game-dependent. The source's current engineering notes report:
+- One tested title reaches its title screen, but still has major rendering defects and low frame rates on the recorded test setup.
+- Another tested title renders its intro cutscene, but later gameplay/loading remains blocked by unsupported shader operations.
+- A second title could not be tested with the available game files because its executable sections failed decompression/checks.
+- The notes explicitly list remaining GPU shader, memory, synchronization and six-core scheduling work.
+
+These are upstream developer test notes, not results from an ASUS ROG Ally. We have not physically tested this build on the user's Ally, and do not claim any title is fully playable on that device.
 
 ## Build on GitHub
 
@@ -20,7 +33,7 @@ See the [latest build run](https://github.com/zakinawi23-collab/AllyNX2/actions/
 3. Choose **Run workflow**.
 4. Download `AllyNX2-windows-x86_64` or `AllyNX2-windows-x86_64-pgo` from a successful run.
 
-Artifacts are temporary test packages, not a signed public release. The workflow currently retains them for seven days.
+Artifacts are temporary test packages, not signed public releases. The workflow currently retains them for seven days.
 
 ## Primary test device
 
@@ -34,7 +47,7 @@ Start with the conservative profile in [ROG-ALLY-SETUP.md](ROG-ALLY-SETUP.md). M
 
 ## Core development
 
-See [CORE-ROADMAP.md](CORE-ROADMAP.md). The next engineering stages are reproducible baseline testing on the actual Ally, then targeted CPU/GPU/memory optimization backed by profiling and correctness tests. No AllyNX2-specific CPU/GPU core rewrite is currently claimed.
+See [CORE-ROADMAP.md](CORE-ROADMAP.md). The next engineering stages are to establish repeatable tests, resolve the remaining Switch 2 shader and GPU-memory blockers, then profile and optimize CPU/GPU/memory paths on the actual Ally. Preserve working upstream components and only change them with correctness tests and measurable evidence.
 
 ## Import and upstream
 
