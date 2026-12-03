@@ -10,7 +10,7 @@ This is incremental engineering, not a claim that a new emulator core already ex
 
 Do not replace proven CPU, GPU, memory or kernel components wholesale just to make the code look different. Preserve working implementations first; optimize or replace individual subsystems only when profiling, compatibility tests and correctness tests justify the change.
 
-## Current baseline
+## Current baseline and verified evidence
 
 - Upstream: [zortos293/Lichii](https://github.com/zortos293/Lichii), branch `nx2`.
 - Exact imported source revision: `497d6c13c86fa63ee5e47443bc31b3518c893d9e`.
@@ -19,9 +19,18 @@ Do not replace proven CPU, GPU, memory or kernel components wholesale just to ma
 - Memory handling is implemented in the imported core.
 - Source snapshot is present under `core/lichii` (6,675 tree entries).
 - The import workflow completed successfully.
-- The imported-source PGO Windows build completed compilation and packaging on 1 Dec 2026.
-- The Standard matrix leg failed before CMake because the ccache download received an expired GitHub release redirect (HTTP 618); a cache-busting retry fix is now committed.
+- Windows build run #16 (2 Dec 2026) completed both matrix jobs successfully:
+  - Standard Windows x64: configure, compile, package and artifact upload passed.
+  - PGO Windows x64: PGO profile check, configure, compile, package and artifact upload passed.
+  - The ccache cache-busting download, SHA-256 check and extraction passed in both jobs.
+- Run #16 artifacts are temporary GitHub Actions artifacts with seven-day retention, not permanent signed releases.
+- Linux build/test workflow added on 3 Dec 2026. First run #1 is in progress; no Linux test pass is claimed until CTest and all NX2 regression steps complete.
 - The import is a source snapshot, not a history-preserving Git fork. Full upstream history remains a follow-up.
+- No physical ROG Ally test has yet been performed. Windows CI proves the build on GitHub's runner, not compatibility or performance on the handheld.
+
+Evidence:
+- [Windows build #16](https://github.com/zakinawi23-collab/AllyNX2/actions/runs/46870633067)
+- [Linux test run #1](https://github.com/zakinawi23-collab/AllyNX2/actions/runs/47101621420)
 
 ## Phases
 
@@ -30,6 +39,7 @@ Do not replace proven CPU, GPU, memory or kernel components wholesale just to ma
 - Keep builds compiling from the in-repository source snapshot.
 - Make dependency downloads retryable and verify every downloaded archive with a pinned SHA-256.
 - Keep standard and PGO artifacts separate and compare them on identical test scenes.
+- Add and maintain automated unit and regression tests on Linux and Windows where supported.
 - Preserve GPL and all inherited third-party notices and corresponding source.
 - Document and review each upstream sync.
 
@@ -42,6 +52,7 @@ Primary device: ASUS ROG Ally (2023), Ryzen Z1 Extreme, integrated AMD Radeon RD
 - Run the same repeatable scene on Standard and PGO builds.
 - Keep shader/pipeline caches between runs and separate first-run shader compilation from steady-state performance.
 - Validate boot, gameplay, rendering, audio, save/load and suspend/resume with legally obtained game data.
+- Do not report Ally performance until a physical device run produces logs and measurements.
 
 ### 3. Make the AllyNX2 application identity real
 
