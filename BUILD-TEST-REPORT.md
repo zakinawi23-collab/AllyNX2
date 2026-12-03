@@ -22,23 +22,28 @@ Artifacts:
 - `AllyNX2-windows-x86_64-pgo` — 253,039,769 bytes.
 - Both are temporary Actions artifacts, created 2 Dec 2026 and scheduled to expire 9 Dec 2026. They are not signed public releases.
 
-### Linux build and regression workflow
+### Linux build and regression workflow #1
 
 Run: https://github.com/zakinawi23-collab/AllyNX2/actions/runs/47101621420  
 Commit: `2d8719a11d05a4cd1f050b7f03f97703626f979e`  
-Status at report time: **in progress**.
+Completed: 3 December 2026  
+Overall result: **success**
 
-Completed steps: runner setup, checkout, Linux dependency installation, Qt 6.8.3 installation, cache restore. CMake configuration completed successfully. The Linux emulator and test-target build is in progress. CTest and NX2-specific checks have not yet run, so no Linux test pass is claimed.
+All workflow steps completed successfully, including Linux dependency installation, Qt 6.8.3 installation, CMake configuration, emulator/test-target compilation, CTest, NX2 debug adapter, GPU trace replay, cache tests, ThreadWorker wake-up test, offline RADV shader checks and Linux Switch discovery.
 
-Planned checks after configuration:
-- Compile the emulator and test targets with CMake/Ninja.
-- Run CTest with `--no-tests=error`.
-- Test the NX2 debug adapter.
-- Replay GPU trace corpus on lavapipe.
-- Test cache metrics, benchmark and cache records.
-- Test ThreadWorker wake-up behavior.
-- Run offline RADV shader checks.
-- Test Linux Switch discovery.
+Verified test details:
+- CTest: **22/22 passed (100%)**; total test time 83.48 seconds.
+- NX2 debug adapter: **17 tests passed**.
+- NX2 trace replay: **4 tests passed**; all 10 listed trace cases reported matching frames on lavapipe (including the recorded-present sample).
+- Cache metrics: **13 tests passed**.
+- Cache benchmark: **18 tests passed**.
+- Cache records: **3 tests passed**.
+- ThreadWorker wake-up: **8 tests passed**.
+- Offline RADV checks: **11 tests passed**.
+- Linux Switch discovery: **6 tests run, 5 passed and 1 skipped**.
+- Compiler/dependency cache saved successfully.
+
+No failing workflow step was observed. The single skipped Switch-discovery test is reported as skipped, not as a pass. These results validate compilation and the listed automated checks on an Ubuntu 24.04 CI runner; they do not establish Switch 2 game compatibility or ROG Ally runtime performance.
 
 ## Compatibility evidence and limitations
 
@@ -66,16 +71,15 @@ A real-device validation pass must record:
 
 ## Current engineering blockers
 
-1. Linux CI has not yet completed its first configure/build/test cycle.
-2. No real-device ROG Ally validation or performance baseline exists.
-3. Switch 2 shader lowering and GPU memory/synchronization work remains incomplete in the imported experimental source.
-4. The repository is an imported source snapshot, not yet a history-preserving fork or independently rewritten CPU/GPU core.
-5. Standard and PGO packages are CI artifacts with short retention, not signed releases.
+1. No physical ROG Ally validation or performance baseline exists.
+2. Switch 2 shader lowering and GPU memory/synchronization work remains incomplete in the imported experimental source.
+3. The repository is an imported source snapshot, not yet a history-preserving fork or independently rewritten CPU/GPU core.
+4. Standard and PGO packages are CI artifacts with short retention, not signed releases.
 
 ## Next actions
 
-1. Complete Linux configure/build/CTest and diagnose any failing step from its logs.
+1. Prioritize the current shader and GPU-memory blockers using source-level tests and reproducible traces.
 2. Keep Windows x64 Standard and PGO builds green after any source changes.
 3. Add or extend tests around any specific bug before changing emulator behavior.
-4. Prioritize the current shader and GPU-memory blockers using source-level tests and reproducible traces.
-5. Run and record physical ROG Ally tests before claiming handheld stability or performance.
+4. Run and record physical ROG Ally tests before claiming handheld stability or performance.
+5. Continue monitoring Linux CI for regressions on future commits.
