@@ -12,7 +12,7 @@ Latest Windows build (2 Dec 2026, run #16):
 - The ccache download retry and SHA-256 verification step passed in both jobs.
 - Temporary artifacts: `AllyNX2-windows-x86_64` and `AllyNX2-windows-x86_64-pgo` (seven-day retention).
 
-See the [successful Windows build run](https://github.com/zakinawi23-collab/AllyNX2/actions/runs/46870633067) and the [GitHub Actions page](https://github.com/zakinawi23-collab/AllyNX2/actions).
+See the [successful Windows build run](https://github.com/zakinawi23-collab/AllyNX2/actions/runs/46870633067), the [GitHub Actions page](https://github.com/zakinawi23-collab/AllyNX2/actions), and the [build and test evidence report](BUILD-TEST-REPORT.md).
 
 A separate Linux workflow now builds with unit tests enabled and runs CTest plus NX2-specific checks (GPU trace replay, cache instrumentation, ThreadWorker wake-ups, offline RADV shader checks and Switch discovery). Its first run is in progress: [Linux test run #1](https://github.com/zakinawi23-collab/AllyNX2/actions/runs/47101621420). A passing compile alone is not a passing test suite.
 
