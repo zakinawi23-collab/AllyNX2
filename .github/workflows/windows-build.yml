@@ -7,8 +7,11 @@ on:
     types: [completed]
   push:
     branches: [main]
-    # Rebuild when either workflow recipe changes; source imports also trigger via workflow_run.
+    # Rebuild for emulator source, packaging instructions, and workflow changes.
+    # Source imports also trigger via workflow_run; this path covers direct code fixes.
     paths:
+      - 'core/lichii/**'
+      - 'ROG-ALLY-SETUP.md'
       - '.github/workflows/windows-build.yml'
       - '.github/workflows/import-source.yml'
 
