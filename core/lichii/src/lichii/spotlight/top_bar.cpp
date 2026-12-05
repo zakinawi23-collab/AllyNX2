@@ -264,9 +264,9 @@ TopBar::TopBar(GameListSearchField* search, QMenu* add, QAction* settings, QMenu
                QWidget* parent)
     : WindowDragBar(parent) {
     setObjectName(QStringLiteral("spotlightTopBar"));
-    setFixedHeight(64);
+    setFixedHeight(68);
     auto* row = new QHBoxLayout(this);
-    row->setContentsMargins(22, 0, ClientFrame ? 14 : 20, 0);
+    row->setContentsMargins(28, 0, ClientFrame ? 16 : 24, 0);
     row->setSpacing(10);
 
     auto* logo = new QLabel(this);
@@ -277,7 +277,7 @@ TopBar::TopBar(GameListSearchField* search, QMenu* add, QAction* settings, QMenu
     row->addWidget(logo);
 
     auto* wordmark = new QLabel(tr("Lichii"), this);
-    wordmark->setFont(DisplayFont(18));
+    wordmark->setFont(DisplayFont(19));
     wordmark->setAttribute(Qt::WA_TransparentForMouseEvents);
     row->addWidget(wordmark);
     row->addSpacing(21);

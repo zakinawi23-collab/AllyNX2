@@ -54,10 +54,10 @@ inline QColor TextDisabled() { return Ink(0x5c, 0x70); }
 inline QColor InverseInk() { return Pick(0x191a22, 0xffffff); }
 inline QColor InverseHover() { return Pick(0xf2f3f7, 0x3c3547); }
 inline QColor SwitchKnob() { return QColor(0xff, 0xff, 0xff); }
-inline QColor Accent() { return Pick(0xff6b95, 0xa61e53); }
+inline QColor Accent() { return Pick(0x00c3e3, 0x007d91); }
 inline QColor AccentSoft() { return WithAlpha(Accent(), 0x24); }
-inline QColor AccentLight() { return Pick(0xff8fae, 0x97234c); }
-inline QColor OnAccent() { return Pick(0x2a0a14, 0xffffff); }
+inline QColor AccentLight() { return Pick(0x43d9f0, 0x006779); }
+inline QColor OnAccent() { return Pick(0x001b22, 0xffffff); }
 inline QColor RowHover() { return Ink(0x1a); }
 inline QColor Control() { return Ink(0x1f, 0x13); }
 inline QColor ControlHover() { return Ink(0x2e, 0x25); }
