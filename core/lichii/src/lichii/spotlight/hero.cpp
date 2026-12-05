@@ -21,9 +21,9 @@ Hero::Hero(QWidget* parent)
       add(new PillButton(tr("Add game folder"), QStringLiteral("folder-open"),
                          PillButton::Kind::Accent, 44, this)) {
     setObjectName(QStringLiteral("spotlightHero"));
-    setFixedHeight(290);
+    setFixedHeight(312);
     auto* column = new QVBoxLayout(this);
-    column->setContentsMargins(40, 60, 40, 0);
+    column->setContentsMargins(48, 66, 48, 0);
     column->setSpacing(12);
 
     auto* metadata = new QHBoxLayout;
@@ -39,8 +39,8 @@ Hero::Hero(QWidget* parent)
     metadata->addStretch();
     column->addLayout(metadata);
 
-    title->setFont(DisplayFont(42));
-    title->setFixedHeight(50);
+    title->setFont(DisplayFont(46));
+    title->setFixedHeight(56);
     title->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
     title->setTextFormat(Qt::PlainText);
     column->addWidget(title);
@@ -83,7 +83,7 @@ void Hero::SetGame(const QString& name, Lichii::LibraryPlatform console, u64 sec
     play->show();
     menu->show();
     add->hide();
-    layout()->setContentsMargins(40, 60, 40, 0);
+    layout()->setContentsMargins(48, 66, 48, 0);
     SetTitle(name);
 }
 
@@ -94,7 +94,7 @@ void Hero::SetEmpty(bool has_library, bool filtered) {
     play->hide();
     menu->hide();
     add->setVisible(!has_library);
-    layout()->setContentsMargins(40, 80, 40, 0);
+    layout()->setContentsMargins(48, 82, 48, 0);
     SetTitle(!has_library ? tr("Add your games")
              : filtered   ? tr("No games found")
                           : tr("Select a game"));
