@@ -5,6 +5,14 @@ on:
   workflow_run:
     workflows: ["Import Lichii source into AllyNX2"]
     types: [completed]
+  pull_request:
+    branches: [main]
+    # Validate emulator source changes before they are merged.
+    paths:
+      - 'core/lichii/**'
+      - 'ROG-ALLY-SETUP.md'
+      - '.github/workflows/windows-build.yml'
+      - '.github/workflows/import-source.yml'
   push:
     branches: [main]
     # Rebuild for emulator source, packaging instructions, and workflow changes.
