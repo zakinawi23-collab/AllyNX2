@@ -189,6 +189,7 @@ jobs:
           Copy-Item (Join-Path $bin '*') package -Recurse -Force
           Copy-Item 'core/lichii/LICENSE.txt' 'package/LICENSE-Lichii.txt'
           Copy-Item 'ROG-ALLY-SETUP.md' 'package/ROG-ALLY-SETUP.md'
+          Copy-Item 'ROG-ALLY-OOT-SAFE.bat' 'package/ROG-ALLY-OOT-SAFE.bat'
           if (Test-Path 'core/lichii/LICENSES') { Copy-Item 'core/lichii/LICENSES' 'package/LICENSES' -Recurse -Force }
           Set-Content 'package/BUILD-NOTES.txt' 'AllyNX2 Windows test package (${{ matrix.platform }}). The PGO variant uses the upstream Ocarina-trained profile. The imported Lichii nx2 baseline includes Ocarina-specific Dynamic FPS support, AMD Vulkan workarounds, GPU split and fence batching. No AllyNX2-specific CPU/GPU core rewrite is claimed. See ROG-ALLY-SETUP.md for the conservative ROG Ally Ocarina profile. Preserve GPL and all third-party notices.'
 
