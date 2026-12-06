@@ -77,3 +77,8 @@ For each game, record:
 - Crash or graphics symptoms
 
 Use only game data and system files you are legally entitled to use. This project does not distribute games, keys, or firmware.
+
+
+## Ocarina conservative memory test launcher
+
+The package also includes `ROG-ALLY-OOT-SAFE.bat`. Use it only for an A/B stability test of Ocarina on the ROG Ally. It sets the existing texture-cache controls to 2304 MiB expected and 3072 MiB critical for that emulator process, so cache collection begins earlier than the current observed thresholds. This is a diagnostic mitigation, not a confirmed fix: it may increase texture reloads and reduce performance. Compare the same save/scene with the normal `lichii.exe` launcher. Do not delete shader caches or save data for this test. Keep the Windows page file enabled and system-managed (or otherwise large enough for the workload).
