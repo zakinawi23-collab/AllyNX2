@@ -341,6 +341,7 @@ public:
     /// astc_recompression=Bc1/Bc3): decode into a temporary RGBA8 image, encode, copy.
     void TranscodeAstcToBcn(Image& image, const StagingBufferRef& map,
                             std::span<const VideoCommon::SwizzleParameters> swizzles);
+    void RecycleTranscodes();
 
     /// Temporary decode images, reusable once the GPU is past `tick`.
     struct PendingTranscode {
