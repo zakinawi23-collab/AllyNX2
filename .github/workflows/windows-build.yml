@@ -14,7 +14,7 @@ on:
       - '.github/workflows/windows-build.yml'
       - '.github/workflows/import-source.yml'
   push:
-    branches: [main]
+    branches: [main, 'fix/**']
     # Rebuild for emulator source, packaging instructions, and workflow changes.
     # Source imports also trigger via workflow_run; this path covers direct code fixes.
     paths:
