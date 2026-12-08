@@ -423,6 +423,12 @@ constexpr u64 MaxFreeTranscodeBytes = u64{256} << 20;
         info.type != ImageType::e2D || info.size.depth != 1) {
         return false;
     }
+    // The fused ASTC-to-BC GPU transcode has produced corrupted output on AMD's proprietary
+    // Windows Vulkan driver. Keep the GPU ASTC decode path, but use the ordinary decoded image
+    // instead of the BC recompression path on that driver (Eglantine #969).
+    if (device.GetDriverID() == VK_DRIVER_ID_AMD_PROPRIETARY) {
+        return false;
+    }
     return Settings::values.accelerate_astc.GetValue() == Settings::AstcDecodeMode::Gpu &&
            Settings::GetAstcRecompression() != Settings::AstcRecompression::Uncompressed;
 }
